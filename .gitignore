@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# deps and build output
+node_modules/
+dist/
+.wrangler/
+*.tsbuildinfo
+
+# local data
+*.db
+*.sqlite
+*.sqlite3
+validation/raw/
+
+# misc
+.DS_Store
+*.log
