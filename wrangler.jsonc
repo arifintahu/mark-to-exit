@@ -7,6 +7,8 @@
   // CoinGecko response cache (10 min) and stored share-link reports (90 days).
   // No id: wrangler provisions the namespace on first deploy.
   "kv_namespaces": [{ "binding": "KV" }],
-  // Each new report costs ~10-100 CoinGecko calls on a key shared with other projects.
-  "ratelimits": [{ "name": "REPORT_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
+  // Strict global budget for new reports (src/server/budget.ts). Each costs
+  // ~10-100 CoinGecko calls on a key shared with other projects.
+  "durable_objects": { "bindings": [{ "name": "REPORT_BUDGET", "class_name": "ReportBudget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ReportBudget"] }]
 }
