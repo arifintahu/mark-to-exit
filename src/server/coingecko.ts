@@ -2,19 +2,23 @@
  * Server-side CoinGecko client. The API key only ever goes into the request
  * header; it is never logged, returned or put into errors.
  */
-export const CG_BASE = 'https://pro-api.coingecko.com/api/v3';
+import type { Store } from './app';
+
+export const CG_BASE ='https://pro-api.coingecko.com/api/v3';
 
 export interface JsonCache {
   get(key: string): Promise<unknown | null>;
   put(key: string, value: unknown, ttlSec: number): Promise<void>;
 }
 
-/** KV-backed cache. The Workers Cache API is unavailable on workers.dev, so KV it is. */
-export function kvCache(kv: KVNamespace, prefix = 'cg:'): JsonCache {
+/** JSON cache on top of the app's key-value store. */
+export function storeCache(store: Store, prefix = 'cg:'): JsonCache {
   return {
-    get: (key) => kv.get(prefix + key, 'json'),
-    // KV's minimum expirationTtl is 60 s.
-    put: (key, value, ttlSec) => kv.put(prefix + key, JSON.stringify(value), { expirationTtl: Math.max(60, ttlSec) }),
+    get: async (key) => {
+      const v = await store.get(prefix + key);
+      return v === null ? null : (JSON.parse(v) as unknown);
+    },
+    put: (key, value, ttlSec) => store.put(prefix + key, JSON.stringify(value), ttlSec),
   };
 }
 

@@ -1,8 +1,7 @@
 /**
- * Strict budget for new reports, enforced by a single Durable Object.
+ * Strict budget for new reports, kept by the single server process.
  * Each new report costs about 10-100 CoinGecko calls on a key shared with
  * other projects (500k calls/month), so the day cap bounds monthly use.
- * Cloudflare's rate-limit binding did not enforce in production (2 Dec).
  */
 export interface BudgetLimits {
   perMinute: number;

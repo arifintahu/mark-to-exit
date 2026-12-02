@@ -13,6 +13,9 @@ dist/
 
 # local data
 *.db
+*.db-wal
+*.db-shm
+data/
 *.sqlite
 *.sqlite3
 validation/raw/
