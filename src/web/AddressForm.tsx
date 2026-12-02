@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { ReportInput } from './api';
 import { shortAddress } from './format';
 import { squadsVaultAddress } from './squads';
+import { Tip } from './Tip';
 import { listWallets, watchWallets, type WalletOption } from './wallet';
 
 const ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -56,19 +57,19 @@ export function AddressForm({ busy, onSubmit, sample }: Props) {
     if (!ADDRESS_RE.test(a)) return setError('Enter a Solana address (base58, 32-44 characters).');
     if (isSquads && !vault) return setError('Could not derive the Squads vault for this address.');
     const p = Number(participationPct);
-    if (!(p > 0 && p <= 100)) return setError('Share of daily volume must be between 0 and 100%.');
+    if (!(p > 0 && p <= 100)) return setError('The share of daily trading must be between 0 and 100%.');
     const d = maxDays.trim() === '' ? null : Number(maxDays);
     if (d !== null && !(d > 0 && d <= 365)) return setError('Day limit must be between 0 and 365, or empty for none.');
     setError(null);
     onSubmit({ address: isSquads && vault ? vault : a, participation: p / 100, maxDaysToExit: d });
   }
 
-  const limitText = maxDays.trim() === '' ? 'no day limit' : `limit ${maxDays} days`;
+  const limitText = maxDays.trim() === '' ? 'no day limit' : `flag anything over ${maxDays} days`;
 
   return (
     <form className="card form" onSubmit={submit} noValidate>
       <div className="field">
-        <label htmlFor={`${id}-addr`}>Wallet or Squads address</label>
+        <label htmlFor={`${id}-addr`}>Solana wallet address</label>
         <div className="inline">
           <input
             id={`${id}-addr`}
@@ -81,11 +82,11 @@ export function AddressForm({ busy, onSubmit, sample }: Props) {
             aria-describedby={`${id}-addr-help`}
           />
           <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
-            {busy ? 'Estimating…' : 'Estimate exit'}
+            {busy ? 'Checking…' : 'Check sale value'}
           </button>
         </div>
         <p id={`${id}-addr-help`} className="help">
-          {busy ? 'Reading balances and market depth; this takes up to ~10 seconds.' : 'Nothing is signed or sent. We only read public balances.'}
+          {busy ? 'Reading balances and market depth; this takes up to ~10 seconds.' : 'Any Solana wallet or Squads shared wallet. Nothing is signed or sent: we only read public balances.'}
         </p>
       </div>
 
@@ -103,8 +104,13 @@ export function AddressForm({ busy, onSubmit, sample }: Props) {
         )}
         <label className="check">
           <input type="checkbox" checked={isSquads} onChange={(e) => setIsSquads(e.target.checked)} />
-          It is a Squads multisig
+          It’s a Squads shared wallet
         </label>
+        <span className="help">
+          <Tip term="Squads shared wallet">
+            Squads is a Solana wallet that several people control together (a multisig), often used by teams and DAOs. Its funds sit in a separate “vault” address; tick this and paste the Squads address, and we look up the vault for you.
+          </Tip>
+        </span>
         {isSquads && vault && (
           <span className="help" title={vault}>
             Analysing vault #0: <span className="mono">{shortAddress(vault)}</span>
@@ -114,19 +120,20 @@ export function AddressForm({ busy, onSubmit, sample }: Props) {
 
       <details className="assume">
         <summary>
-          Assumptions: sell {participationPct || '?'}% of daily volume · {limitText}
+          Assumptions: you sell slowly, at most {participationPct || '?'}% of each token’s daily trading · {limitText}
         </summary>
         <fieldset className="settings" style={{ border: 0, padding: 0, margin: '14px 0 0' }}>
           <legend className="sr-only">Exit assumptions</legend>
           <div className="field">
-            <label htmlFor={`${id}-part`}>Share of daily volume</label>
+            <label htmlFor={`${id}-part`}>Sell at most this share of daily trading</label>
             <span className="suffix">
               <input id={`${id}-part`} type="number" inputMode="decimal" min={1} max={100} step={1} value={participationPct} onChange={(e) => setParticipationPct(e.target.value)} />
               <span aria-hidden="true">%</span>
             </span>
+            <p className="help">Lower is gentler on the price but slower.</p>
           </div>
           <div className="field">
-            <label htmlFor={`${id}-days`}>Max days to exit</label>
+            <label htmlFor={`${id}-days`}>Flag holdings that take longer than</label>
             <span className="suffix">
               <input id={`${id}-days`} type="number" inputMode="decimal" min={0} max={365} step={0.5} value={maxDays} onChange={(e) => setMaxDays(e.target.value)} aria-describedby={`${id}-days-help`} />
               <span aria-hidden="true">days</span>

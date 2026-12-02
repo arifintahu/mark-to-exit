@@ -48,27 +48,27 @@ function Example({ open }: { open(e: React.MouseEvent, href: string): void }) {
         </div>
         <div>
           <p className="muted" style={{ fontSize: 13 }}>
-            Measurable exit
+            Sale value we can measure
           </p>
           <p className="big mint">$3,083</p>
         </div>
       </div>
       <div>
-        <div className="gapbar" role="img" aria-label="Of $3.66M marked, $3,083 has an exit estimate; 99.9% cannot be measured">
+        <div className="gapbar" role="img" aria-label="Of $3.66M on paper, about $3,083 can be sold for an estimate; 99.9% is too big to estimate">
           <div className="exit" style={{ width: '0.6%' }}></div>
           <div className="unm hatch"></div>
         </div>
         <div className="legend" style={{ marginTop: 10 }}>
           <span>
-            <i className="swatch bg-mint" aria-hidden="true"></i>Exit estimate
+            <i className="swatch bg-mint" aria-hidden="true"></i>Can be sold
           </span>
           <span>
-            <i className="swatch hatch" aria-hidden="true"></i>Unmeasurable (99.9%)
+            <i className="swatch hatch" aria-hidden="true"></i>Too big to estimate (99.9%)
           </span>
         </div>
       </div>
       <p className="note">
-        <strong>MNDE is 478× its measured depth.</strong> Selling it at 10% of daily volume takes about 8,397 days, against a 3-day limit.
+        <strong>The DAO holds 478× more MNDE than the market can absorb.</strong> Selling it slowly, without crashing the price, would take about 8,397 days (23 years).
       </p>
       <a href={`/r/${SAMPLE_REPORT_ID}`} className="btn" style={{ alignSelf: 'flex-start' }} onClick={(e) => open(e, `/r/${SAMPLE_REPORT_ID}`)}>
         Open the full report <span aria-hidden="true">→</span>
@@ -85,14 +85,14 @@ function Home({ busy, error, onSubmit, open }: { busy: boolean; error: string | 
         <div className="hero-copy">
           <p className="pill">
             <span className="dot" aria-hidden="true"></span>
-            Read-only liquidity check for Solana wallets and Squads vaults
+            Free, read-only check for any Solana wallet
           </p>
           <h1>
-            Mark value is not <em>exit value.</em>
+            Your wallet balance is not <em>what you can sell it for.</em>
           </h1>
           <p className="lede">
-            See what a full sale of every holding would actually return, how many days a quiet exit takes, and which positions break your
-            limits. Tokens we cannot measure are labelled, never guessed.
+            Wallet apps show what your tokens are worth on paper. Selling a big holding pushes the price down, so you get less. See what you&apos;d really get back, how long a gentle sale takes,
+            and which holdings are too big to sell easily. If we can&apos;t estimate something, we say so instead of guessing.
           </p>
           {error && (
             <p className="error" role="alert">
@@ -110,19 +110,57 @@ function Home({ busy, error, onSubmit, open }: { busy: boolean; error: string | 
           <div className="card step">
             <p className="num-label">01 · Balances</p>
             <h3>Read the wallet</h3>
-            <p>Holdings and prices from CoinGecko&apos;s onchain wallet balances. A Squads multisig resolves to its vault.</p>
+            <p>We look up what the wallet holds and today&apos;s prices, using CoinGecko. Nothing is signed; we only read public data.</p>
           </div>
           <div className="card step">
             <p className="num-label">02 · Depth</p>
-            <h3>Measure what a sale moves</h3>
-            <p>CoinGecko&apos;s 2% depth on every Solana DEX market for the token, and its 24h volume for days to exit.</p>
+            <h3>Check how much the market can take</h3>
+            <p>For each token, CoinGecko tells us how much selling its Solana trading pools absorb before the price drops 2%, and how much it trades per day.</p>
           </div>
           <div className="card step">
             <p className="num-label">03 · Honesty</p>
             <h3>Estimate, or say we can&apos;t</h3>
-            <p>A base and worst-case haircut up to 2× measured depth. Beyond that, or with no depth data: unmeasurable, with the reason.</p>
+            <p>You get a likely and a worst-case sale value. If a holding is too big for the market, or has no data, we label it instead of making up a number.</p>
           </div>
         </div>
+      </section>
+
+      <section id="words" className="section" aria-labelledby="words-h">
+        <h2 id="words-h">Words used here</h2>
+        <dl className="glossary">
+          <div className="card">
+            <dt>Marked at (paper value)</dt>
+            <dd>How many tokens you hold × today&apos;s price. The number wallet apps show.</dd>
+          </div>
+          <div className="card">
+            <dt>Sale proceeds</dt>
+            <dd>The dollars you would actually get by selling into USDC now, after the price drops while you sell.</dd>
+          </div>
+          <div className="card">
+            <dt>Price impact (slippage)</dt>
+            <dd>The share of value lost because a big sale uses up the buyers at the current price, so each next part sells cheaper.</dd>
+          </div>
+          <div className="card">
+            <dt>Market depth (liquidity)</dt>
+            <dd>How many dollars of selling a token&apos;s trading pools can take before its price drops 2%. More depth means easier to sell.</dd>
+          </div>
+          <div className="card">
+            <dt>Days to sell slowly</dt>
+            <dd>How long a gentle sale takes if you sell only a small share (10% by default) of what the token trades each day.</dd>
+          </div>
+          <div className="card">
+            <dt>DEX</dt>
+            <dd>A decentralised exchange: trading pools on Solana (like Orca or Raydium) where a wallet can sell tokens directly.</dd>
+          </div>
+          <div className="card">
+            <dt>USDC</dt>
+            <dd>A stablecoin worth one US dollar. We price every sale as selling into USDC.</dd>
+          </div>
+          <div className="card">
+            <dt>Squads shared wallet</dt>
+            <dd>A Solana wallet controlled by several people together (a multisig), used by teams and DAOs. Funds sit in its &quot;vault&quot;.</dd>
+          </div>
+        </dl>
       </section>
 
       <section id="validation" className="section card trust" aria-labelledby="val-h">
@@ -222,6 +260,7 @@ function App() {
         ) : (
           <nav className="nav" aria-label="Main">
             <a href="#how">How it works</a>
+            <a href="#words">Words used here</a>
             <a href="#validation">Validation</a>
           </nav>
         )}
