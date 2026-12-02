@@ -30,6 +30,12 @@ describe('selection', () => {
   });
 });
 
+test('exclusions made before evaluation are added to the report', () => {
+  const before = { dust: 3, dustUsd: 2, overCap: 4, overCapUsd: 50, unpriced: 1 };
+  const r = evaluatePortfolio([h({ mint: 'A' }), h({ mint: 'D', balance: 0.1 })], DEFAULT_SETTINGS, before);
+  expect(r.excluded).toEqual({ dust: 4, dustUsd: 2.1, overCap: 4, overCapUsd: 50, unpriced: 1 });
+});
+
 describe('holding evaluation', () => {
   test('quote asset (USDC) exits at mark with no slippage', () => {
     const [x] = evaluatePortfolio([h({ mint: USDC })], DEFAULT_SETTINGS).holdings;

@@ -124,9 +124,16 @@ function checkLimits(days: number | null, s: Settings): Breach[] {
   return [];
 }
 
-export function evaluatePortfolio(inputs: HoldingInput[], s: Settings): PortfolioResult {
-  const excluded = { dust: 0, dustUsd: 0, overCap: 0, overCapUsd: 0, unpriced: 0 };
-  const priced: { h: HoldingInput; markUsd: number; priceUsd: number }[] = [];
+type Selectable = Pick<HoldingInput, 'balance' | 'priceUsd'>;
+export type Excluded = PortfolioResult['excluded'];
+
+/**
+ * Drops unpriced and dust holdings and keeps the largest maxHoldings by value.
+ * Exported so the server can fetch market data only for what gets analysed.
+ */
+export function selectHoldings<T extends Selectable>(inputs: T[], s: Settings) {
+  const excluded: Excluded = { dust: 0, dustUsd: 0, overCap: 0, overCapUsd: 0, unpriced: 0 };
+  const priced: { h: T; markUsd: number; priceUsd: number }[] = [];
   for (const h of inputs) {
     if (h.priceUsd === null || !(h.priceUsd > 0)) {
       excluded.unpriced++;
@@ -145,8 +152,17 @@ export function evaluatePortfolio(inputs: HoldingInput[], s: Settings): Portfoli
     excluded.overCap++;
     excluded.overCapUsd += p.markUsd;
   }
+  return { selected: priced.slice(0, s.maxHoldings), excluded };
+}
 
-  const holdings = priced.slice(0, s.maxHoldings).map(({ h, markUsd, priceUsd }): HoldingResult => {
+export function evaluatePortfolio(inputs: HoldingInput[], s: Settings, excludedBefore?: Excluded): PortfolioResult {
+  const { selected, excluded: found } = selectHoldings(inputs, s);
+  // When the caller already filtered, add what it dropped so the report stays complete.
+  const excluded = excludedBefore
+    ? (Object.fromEntries(Object.entries(found).map(([k, v]) => [k, v + excludedBefore[k as keyof Excluded]])) as Excluded)
+    : found;
+
+  const holdings = selected.map(({ h, markUsd, priceUsd }): HoldingResult => {
     const slip = estimateSlippage(h, markUsd);
     const days = daysToExit(h, markUsd, s);
     return {
