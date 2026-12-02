@@ -23,3 +23,6 @@ validation/raw/
 # misc
 .DS_Store
 *.log
+
+# validation results: built from Jupiter quotes, kept private (see validation/stats.md)
+validation/

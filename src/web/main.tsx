@@ -178,7 +178,7 @@ function Home({ busy, error, onSubmit, open }: { busy: boolean; error: string | 
           </div>
           <div className="stat">
             <b>2× depth</b>
-            <span>past this, no number: slippage ranged from 0.2% to 33%</span>
+            <span>past this, results varied too widely, so we give no number</span>
           </div>
         </div>
       </section>

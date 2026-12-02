@@ -7,7 +7,7 @@ export const DEPTH_MOVE = 0.02;
 export const WORST_CASE_FACTOR = 2;
 /**
  * Beyond this multiple of measured depth there is no validated estimate.
- * Validation (2 Dec) at 3x depth: actual slippage ranged from 0.2% to 33%,
+ * In validation (2 Dec), slippage at 3x depth varied too widely to estimate,
  * so no number, not even a lower bound, is reported past this point.
  */
 export const MAX_DEPTH_MULTIPLE = 2;

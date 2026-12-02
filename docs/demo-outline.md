@@ -20,9 +20,9 @@ Record at https://mark-to-exit.arifintahu.com in a desktop browser at 1440 px wi
 ## 1:35–2:10 · Are the numbers right? Validation
 
 - Open the README's *Validation* section, or the home page's *Calibrated on real swap quotes* panel.
-- Say: Before building, I tested the model on 18 Solana tokens against live Jupiter quotes at 0.1× to 3× of measured depth.
-  - AMM-only tokens slipped about 2× the base estimate, so the worst case is 2× base. It held for 93% of quotes, and when it missed, it missed by at most 0.19pp.
-  - Past 2× depth, slippage ranged from 0.2% to 33%, so the app gives no number there instead of guessing.
+- Say: Before building, I tested the model on 18 Solana tokens against live swap quotes at 0.1× to 3× of measured depth.
+  - AMM-only tokens slipped about 2× the base estimate, so the worst case is 2× base.
+  - Past 2× depth, results varied too widely, so the app gives no number there instead of guessing.
 
 ## 2:10–2:40 · CoinGecko and Solana pieces
 

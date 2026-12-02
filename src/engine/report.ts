@@ -13,8 +13,8 @@ export interface HoldingInput {
   depthUsd: number | null;
   /**
    * Total reserve of the token's Solana pools. Shown as context only: a
-   * constant-product estimate from reserves missed actual slippage by up to
-   * 4.4x in validation (2 Dec), so it never becomes an exit number.
+   * constant-product estimate from reserves was far off for some tokens in
+   * validation (2 Dec), so it never becomes an exit number.
    */
   poolReserveUsd: number | null;
   /** 24h volume across the token's Solana DEX pools. */

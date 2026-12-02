@@ -71,31 +71,19 @@ Responses are cached for 10 minutes and requests are capped at 6 in flight, beca
 
 ## Validation
 
-Before the app was built, the model was tested against live Jupiter swap quotes ([`scripts/validate.ts`](scripts/validate.ts), `pnpm validate`). The test covered 18 Solana tokens spanning SOL-sized liquidity to small caps, with one tokenized stock, each quoted at 0.1×, 0.5×, 1×, 2× and 3× its measured depth. "Actual" slippage is each quote measured against a small reference quote, so Jupiter's fee cancels out.
+Before the app was built, the model was checked against live swap quotes from an aggregator ([`scripts/validate.ts`](scripts/validate.ts), `pnpm validate`). The test covered 18 Solana tokens spanning SOL-sized liquidity to small caps, with one tokenized stock, each quoted at 0.1×, 0.5×, 1×, 2× and 3× its measured depth. The harness writes its results to `validation/`, which is not committed.
 
-What the data showed, and what changed because of it:
+What the test showed, and what changed because of it:
 
-- Tokens that Jupiter fills through RFQ market makers slipped far less than CoinGecko's DEX depth implies. There, the base estimate is conservative.
+- Tokens filled by market makers (RFQ) slipped far less than CoinGecko's DEX depth implies. There, the base estimate is conservative.
 - Tokens that trade only on AMMs slipped about **2× the base estimate**, which is why the worst case is set to 2 × base.
-- Past 2× depth, slippage varied wildly, so the model stops there and gives no number.
-- An estimate from raw pool reserves (constant product) missed by up to 4.4×, so tokens without CoinGecko depth are unmeasurable rather than estimated from reserves.
-
-Error of the base estimate (model − actual) in percentage points (pp), across 72 quotes up to 2× depth:
-
-| Size | Quotes | Median abs error (pp) | Base within 1pp | Worst case held | Largest miss of worst case (pp) |
-|---|---|---|---|---|---|
-| all | 72 | 0.93 | 57% | 93% | 0.19 |
-| 0.1× depth | 18 | 0.17 | 100% | 89% | 0.06 |
-| 0.5× depth | 18 | 0.90 | 78% | 94% | 0.14 |
-| 1× depth | 18 | 1.75 | 33% | 94% | 0.14 |
-| 2× depth | 18 | 3.42 | 17% | 94% | 0.19 |
-
-At 3× depth, which the app reports as unmeasurable, actual slippage ranged from 0.16% to 32.85%.
+- Past 2× depth, slippage varied too widely to estimate, so the model stops there and gives no number.
+- Estimates from raw pool reserves (constant product) were far off for some tokens, so tokens without CoinGecko depth are unmeasurable rather than estimated from reserves.
 
 **Limits of the method:**
 
 - It is a snapshot. Depth and volume change, and RFQ quotes in particular move.
-- The test is one market regime on 18 tokens. The worst case held for 93% of quotes; when it missed, it missed by at most 0.19pp.
+- The test covered one market regime on 18 tokens. The worst case held for most quotes, but not all; it is a guide, not a guarantee.
 - The base estimate is often too pessimistic for RFQ-routed tokens; read the range, not one number.
 - Only selling into USDC on Solana DEXs is modelled.
 - Days to exit assumes 24h volume stays at its last level.
