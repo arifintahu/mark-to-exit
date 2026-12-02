@@ -768,7 +768,7 @@ table.holdings {
 }
 .holdings tbody th {
   font-weight: 400;
-  min-width: 150px;
+  min-width: 120px;
 }
 .holdings .r {
   text-align: right;
@@ -795,7 +795,7 @@ table.holdings {
 .gauge {
   position: relative;
   height: 26px;
-  min-width: 200px;
+  min-width: 150px;
 }
 .gauge .track {
   position: absolute;

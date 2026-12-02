@@ -246,13 +246,16 @@ function Holdings({ r }: { r: StoredReport }) {
             <tr>
               <th scope="col">Token</th>
               <th scope="col" className="r">Marked at</th>
-              <th scope="col" style={{ width: 260 }}>
+              <th scope="col" style={{ width: 200 }}>
                 Size vs market depth
                 <Tip term="market depth">
                   How many dollars of selling the token’s trading pools can take before the price drops 2%, from CoinGecko. 1× means your holding equals that amount; past 2× we stop estimating.
                 </Tip>
               </th>
-              <th scope="col" className="r">Sale proceeds (likely – worst)</th>
+              <th scope="col" className="r">
+                Sale proceeds
+                <span className="sub-line">likely – worst</span>
+              </th>
               <th scope="col" className="r">Price impact</th>
               <th scope="col" className="r">
                 Days to sell slowly
