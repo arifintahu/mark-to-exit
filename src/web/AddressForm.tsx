@@ -63,81 +63,86 @@ export function AddressForm({ busy, onSubmit, sample }: Props) {
     onSubmit({ address: isSquads && vault ? vault : a, participation: p / 100, maxDaysToExit: d });
   }
 
+  const limitText = maxDays.trim() === '' ? 'no day limit' : `limit ${maxDays} days`;
+
   return (
     <form className="card form" onSubmit={submit} noValidate>
       <div className="field">
         <label htmlFor={`${id}-addr`}>Wallet or Squads address</label>
-        <input
-          id={`${id}-addr`}
-          className="mono"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="e.g. 7xKX…AsU"
-          autoComplete="off"
-          spellCheck={false}
-          aria-describedby={`${id}-addr-help`}
-        />
+        <div className="inline">
+          <input
+            id={`${id}-addr`}
+            className="addr"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Paste a Solana address"
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby={`${id}-addr-help`}
+          />
+          <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
+            {busy ? 'Estimating…' : 'Estimate exit'}
+          </button>
+        </div>
         <p id={`${id}-addr-help`} className="help">
-          Read-only. Nothing is signed or sent.
+          {busy ? 'Reading balances and market depth; this takes up to ~10 seconds.' : 'Nothing is signed or sent. We only read public balances.'}
         </p>
       </div>
 
-      <div className="row wrap">
+      <div className="inline">
+        {wallets.map((w) => (
+          <button key={w.name} type="button" className="btn" onClick={() => fillFromWallet(w)}>
+            <img src={w.icon} alt="" width={18} height={18} />
+            Use my {w.name} address
+          </button>
+        ))}
+        {sample && (
+          <button type="button" className="btn" onClick={() => (setAddress(sample.address), setIsSquads(false))}>
+            Try: {sample.label}
+          </button>
+        )}
         <label className="check">
           <input type="checkbox" checked={isSquads} onChange={(e) => setIsSquads(e.target.checked)} />
-          This is a Squads multisig: analyse its vault
+          It is a Squads multisig
         </label>
         {isSquads && vault && (
           <span className="help" title={vault}>
-            Vault #0: <span className="mono">{shortAddress(vault)}</span>
+            Analysing vault #0: <span className="mono">{shortAddress(vault)}</span>
           </span>
         )}
       </div>
 
-      <div className="row wrap">
-        {wallets.map((w) => (
-          <button key={w.name} type="button" className="btn secondary" onClick={() => fillFromWallet(w)}>
-            <img src={w.icon} alt="" width={18} height={18} />
-            Use address from {w.name}
-          </button>
-        ))}
-        {sample && (
-          <button type="button" className="btn secondary" onClick={() => (setAddress(sample.address), setIsSquads(false))}>
-            Try a sample: {sample.label}
-          </button>
-        )}
-      </div>
-
-      <fieldset className="row wrap">
-        <legend className="sr-only">Exit settings</legend>
-        <div className="field narrow">
-          <label htmlFor={`${id}-part`}>Share of daily volume you sell</label>
-          <div className="suffix">
-            <input id={`${id}-part`} type="number" inputMode="decimal" min={1} max={100} step={1} value={participationPct} onChange={(e) => setParticipationPct(e.target.value)} />
-            <span aria-hidden="true">%</span>
+      <details className="assume">
+        <summary>
+          Assumptions: sell {participationPct || '?'}% of daily volume · {limitText}
+        </summary>
+        <fieldset className="settings" style={{ border: 0, padding: 0, margin: '14px 0 0' }}>
+          <legend className="sr-only">Exit assumptions</legend>
+          <div className="field">
+            <label htmlFor={`${id}-part`}>Share of daily volume</label>
+            <span className="suffix">
+              <input id={`${id}-part`} type="number" inputMode="decimal" min={1} max={100} step={1} value={participationPct} onChange={(e) => setParticipationPct(e.target.value)} />
+              <span aria-hidden="true">%</span>
+            </span>
           </div>
-        </div>
-        <div className="field narrow">
-          <label htmlFor={`${id}-days`}>Limit: max days to exit</label>
-          <div className="suffix">
-            <input id={`${id}-days`} type="number" inputMode="decimal" min={0} max={365} step={0.5} value={maxDays} onChange={(e) => setMaxDays(e.target.value)} aria-describedby={`${id}-days-help`} />
-            <span aria-hidden="true">days</span>
+          <div className="field">
+            <label htmlFor={`${id}-days`}>Max days to exit</label>
+            <span className="suffix">
+              <input id={`${id}-days`} type="number" inputMode="decimal" min={0} max={365} step={0.5} value={maxDays} onChange={(e) => setMaxDays(e.target.value)} aria-describedby={`${id}-days-help`} />
+              <span aria-hidden="true">days</span>
+            </span>
+            <p id={`${id}-days-help`} className="help">
+              Empty means no limit.
+            </p>
           </div>
-          <p id={`${id}-days-help`} className="help">
-            Leave empty for no limit.
-          </p>
-        </div>
-      </fieldset>
+        </fieldset>
+      </details>
 
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-
-      <button type="submit" className="btn primary" disabled={busy} aria-busy={busy}>
-        {busy ? 'Estimating… (up to ~10 s)' : 'Estimate exit value'}
-      </button>
     </form>
   );
 }

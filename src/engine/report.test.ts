@@ -46,6 +46,7 @@ describe('holding evaluation', () => {
     // size 1000 = 0.5x depth 2000 -> base 1%, worst 2%
     const [x] = evaluatePortfolio([h({ mint: 'T', depthUsd: 2000 })], DEFAULT_SETTINGS).holdings;
     expect(x!.confidence).toBe('validated');
+    expect(x!.depthMultiple).toBeCloseTo(0.5);
     expect(x!.haircutBase).toBeCloseTo(0.01);
     expect(x!.haircutWorst).toBeCloseTo(0.02);
     expect(x!.exitBaseUsd).toBeCloseTo(990);

@@ -69,6 +69,11 @@ export interface HoldingResult {
   reason: string | null;
   /** Context for unmeasurable holdings; never used to compute exit value. */
   poolReserveUsd: number | null;
+  /**
+   * Position size as a multiple of measured CoinGecko depth; null without depth.
+   * Optional only because reports stored before it existed lack it.
+   */
+  depthMultiple?: number | null;
 }
 
 export interface PortfolioResult {
@@ -177,6 +182,7 @@ export function evaluatePortfolio(inputs: HoldingInput[], s: Settings, excludedB
       daysToExit: days,
       breaches: checkLimits(days, s),
       poolReserveUsd: h.poolReserveUsd,
+      depthMultiple: h.depthUsd !== null && h.depthUsd > 0 ? markUsd / h.depthUsd : null,
     };
   });
 
