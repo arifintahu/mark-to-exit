@@ -3,6 +3,7 @@
 **Mark value is not exit value.** Paste a Solana wallet or a Squads multisig and see what a full sale of every holding would actually return, how many days a quiet exit takes, and which positions break your limits. Tokens whose depth cannot be measured are labelled with the reason, never guessed.
 
 - **Live app:** https://mark-to-exit.arifintahu.com
+- **Repository:** https://github.com/arifintahu/mark-to-exit
 - **Try it without connecting anything:** press *Try: Marinade DAO treasury* on the home page.
 - Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (Superteam Earn × CoinGecko API), track *Trading & Financial Markets*. **All code in this repository was written from 1 Dec 2026 onward.**
 
@@ -104,7 +105,7 @@ At 3× depth, which the app reports as unmeasurable, actual slippage ranged from
 Requirements: Node.js 22.13 or later (the server uses the built-in `node:sqlite`) and [pnpm](https://pnpm.io).
 
 ```bash
-git clone <this repo> && cd mark-to-exit
+git clone https://github.com/arifintahu/mark-to-exit.git && cd mark-to-exit
 pnpm install
 cp .env.example .env          # then put your CoinGecko Pro API key in CG_API_KEY
 pnpm build
