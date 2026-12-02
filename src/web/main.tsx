@@ -5,8 +5,11 @@ import { createReport, fetchReport, type ReportInput, type StoredReport } from '
 import { ReportView } from './ReportView';
 import './styles.css';
 
-/** Set once a public sample wallet is chosen; the button stays hidden until then. */
-const SAMPLE_ADDRESS: string | undefined = undefined;
+/**
+ * Marinade DAO treasury, as published by Marinade:
+ * https://help.marinade.finance/en/articles/12046462-the-mnde-token
+ */
+const SAMPLE = { address: 'B56RWQGf9RFw7t8gxPzrRvk5VRmB5DoF94aLoJ25YtvG', label: 'Marinade DAO treasury' };
 
 const reportIdFromPath = (p: string) => /^\/r\/([0-9A-Za-z]{12})$/.exec(p)?.[1] ?? null;
 
@@ -87,7 +90,7 @@ function App() {
                 {submitError}
               </p>
             )}
-            <AddressForm busy={submitting} onSubmit={onSubmit} sampleAddress={SAMPLE_ADDRESS} />
+            <AddressForm busy={submitting} onSubmit={onSubmit} sample={SAMPLE} />
           </>
         )}
         {id && !current && (

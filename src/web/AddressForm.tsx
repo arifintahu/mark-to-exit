@@ -9,11 +9,11 @@ const ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 interface Props {
   busy: boolean;
   onSubmit(input: ReportInput): void;
-  /** Optional demo address, so anyone can try it without connecting a wallet. */
-  sampleAddress?: string;
+  /** Public demo address, so anyone can try it without connecting a wallet. */
+  sample?: { address: string; label: string };
 }
 
-export function AddressForm({ busy, onSubmit, sampleAddress }: Props) {
+export function AddressForm({ busy, onSubmit, sample }: Props) {
   const id = useId();
   const [address, setAddress] = useState('');
   const [isSquads, setIsSquads] = useState(false);
@@ -101,9 +101,9 @@ export function AddressForm({ busy, onSubmit, sampleAddress }: Props) {
             Use address from {w.name}
           </button>
         ))}
-        {sampleAddress && (
-          <button type="button" className="btn secondary" onClick={() => (setAddress(sampleAddress), setIsSquads(false))}>
-            Try a sample wallet
+        {sample && (
+          <button type="button" className="btn secondary" onClick={() => (setAddress(sample.address), setIsSquads(false))}>
+            Try a sample: {sample.label}
           </button>
         )}
       </div>
